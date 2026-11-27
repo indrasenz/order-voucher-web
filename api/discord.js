@@ -1,5 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-
 const { subtle } = globalThis.crypto;
 
 function hexToBytes(hex) {
@@ -41,12 +39,13 @@ async function readRawBody(req) {
   });
 }
 
-function getSupabase() {
+async function getSupabase() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
   }
+  const { createClient } = await import("@supabase/supabase-js");
   return createClient(url, key);
 }
 
@@ -84,7 +83,7 @@ export default async function handler(req, res) {
 
   const interaction = JSON.parse(rawBody);
 
-  // 1. PING dari Discord saat verifikasi endpoint
+  // 1. PING dari Discord
   if (interaction.type === 1) {
     return res.status(200).json({ type: 1 });
   }
@@ -121,7 +120,7 @@ export default async function handler(req, res) {
 
     if (customId.startsWith("reject_")) {
       const orderCode = customId.slice(7);
-      const supabase = getSupabase();
+      const supabase = await getSupabase();
 
       const { error } = await supabase
         .from("orders")
@@ -129,6 +128,7 @@ export default async function handler(req, res) {
         .eq("order_code", orderCode);
 
       if (error) {
+        console.error("Supabase reject error:", error.message);
         return res.status(200).json({
           type: 4,
           data: { content: `Gagal menolak order ${orderCode}: ${error.message}`, flags: 64 }
@@ -145,7 +145,7 @@ export default async function handler(req, res) {
     }
   }
 
-  // 3. Submit Modal (Modal Submit)
+  // 3. Submit Modal
   if (interaction.type === 5) {
     const modalCustomId = interaction.data?.custom_id || "";
     if (modalCustomId.startsWith("modal_acc_")) {
@@ -160,13 +160,14 @@ export default async function handler(req, res) {
         });
       }
 
-      const supabase = getSupabase();
+      const supabase = await getSupabase();
       const { error } = await supabase
         .from("orders")
         .update({ status: "PAID", voucher_code: voucherCode })
         .eq("order_code", orderCode);
 
       if (error) {
+        console.error("Supabase paid error:", error.message);
         return res.status(200).json({
           type: 4,
           data: { content: `Gagal update Supabase untuk ${orderCode}: ${error.message}`, flags: 64 }
@@ -183,5 +184,9 @@ export default async function handler(req, res) {
     }
   }
 
+  console.error("Unhandled interaction:", {
+    type: interaction.type,
+    customId: interaction.data?.custom_id
+  });
   return res.status(400).json({ error: "Unhandled interaction" });
 }
