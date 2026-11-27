@@ -15,11 +15,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "orderCode is required" });
   }
 
+  const cleanOrderCode = String(orderCode).trim();
+
   const embed = {
-    title: `Order Baru: ${orderCode}`,
+    title: `Order Baru: ${cleanOrderCode}`,
     color: 0xf59e0b,
     fields: [
-      { name: "Kode Order", value: String(orderCode), inline: true },
+      { name: "Kode Order", value: cleanOrderCode, inline: true },
       { name: "Item", value: String(itemName || "-"), inline: true },
       { name: "Nominal", value: String(amount || "-"), inline: true }
     ],
@@ -38,13 +40,13 @@ export default async function handler(req, res) {
           type: 2,
           style: 3,
           label: "ACC & Isi Voucher",
-          custom_id: `acc_${orderCode}`
+          custom_id: `acc_${cleanOrderCode}`
         },
         {
           type: 2,
           style: 4,
           label: "Tolak",
-          custom_id: `reject_${orderCode}`
+          custom_id: `reject_${cleanOrderCode}`
         }
       ]
     }
