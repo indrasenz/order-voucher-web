@@ -47,6 +47,12 @@ export default async function handler(req, res) {
           style: 4,
           label: "Tolak",
           custom_id: `reject_${cleanOrderCode}`
+        },
+        {
+          type: 2,
+          style: 2,
+          label: "Pembayaran Tidak Valid",
+          custom_id: `invalid_payment:${cleanOrderCode}`
         }
       ]
     }
