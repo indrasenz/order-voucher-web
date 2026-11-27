@@ -24,6 +24,27 @@
       padding: 16px;
       margin-bottom: 18px;
     }
+    .qris-box {
+      text-align: center;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .qris-box p {
+      margin: 0 0 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .qris-box img {
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+    }
     label {
       display: block;
       font-weight: 600;
@@ -47,6 +68,18 @@
       margin-top: 16px;
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #27272a;
+      color: #ffffff;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-top: 12px;
+    }
     .msg {
       margin-top: 12px;
       font-size: 0.95rem;
@@ -67,7 +100,13 @@
   <h1>Order Voucher</h1>
 
   <div class="card">
-    <h2>1. Buat Order &amp; Upload Bukti Bayar</h2>
+    <h2>1. Scan QRIS, Buat Order &amp; Upload Bukti Bayar</h2>
+
+    <div class="qris-box">
+      <p>Scan QRIS untuk Pembayaran:</p>
+      <img src="./qris.png" alt="QRIS Pembayaran" />
+    </div>
+
     <form id="order-form">
       <label for="item-name">Produk / Paket</label>
       <input id="item-name" type="text" required placeholder="Contoh: Voucher 50K" />
@@ -92,6 +131,15 @@
       <button id="check-btn" type="submit">Cek Status</button>
       <div id="check-result" class="msg"></div>
     </form>
+
+    <a
+      href="https://dramaboz.site/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-link"
+    >
+      Masukkan Kode Voucher
+    </a>
   </div>
 
   <script type="module">
