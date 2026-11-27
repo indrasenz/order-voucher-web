@@ -83,12 +83,10 @@ export default async function handler(req, res) {
 
   const interaction = JSON.parse(rawBody);
 
-  // 1. PING dari Discord
   if (interaction.type === 1) {
     return res.status(200).json({ type: 1 });
   }
 
-  // 2. Klik Tombol (Message Component)
   if (interaction.type === 3) {
     const customId = interaction.data?.custom_id || "";
 
@@ -145,7 +143,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // 3. Submit Modal
   if (interaction.type === 5) {
     const modalCustomId = interaction.data?.custom_id || "";
     if (modalCustomId.startsWith("modal_acc_")) {
@@ -184,9 +181,9 @@ export default async function handler(req, res) {
     }
   }
 
-  console.error("Unhandled interaction:", {
+  console.error("Unhandled interaction:", JSON.stringify({
     type: interaction.type,
     customId: interaction.data?.custom_id
-  });
+  }));
   return res.status(400).json({ error: "Unhandled interaction" });
 }
