@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order &amp; Cek Voucher</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 640px;
+      margin: 24px auto;
+      padding: 0 14px;
+      line-height: 1.5;
+      color: #18181b;
+      background: #fafafa;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 16px; }
+    h2 { font-size: 1.15rem; margin-top: 0; margin-bottom: 12px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid #a1a1aa;
+      font-size: 1rem;
+    }
+    button {
+      background: #18181b;
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .code-box {
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    code { font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <h1>Order Voucher</h1>
+
+  <div class="card">
+    <h2>1. Buat Order &amp; Upload Bukti Bayar</h2>
+    <form id="order-form">
+      <label for="item-name">Produk / Paket</label>
+      <input id="item-name" type="text" required placeholder="Contoh: Voucher 50K" />
+
+      <label for="customer-contact">Kontak (WA / Email / Username)</label>
+      <input id="customer-contact" type="text" required placeholder="Contoh: 08123456789" />
+
+      <label for="proof-file">Bukti Pembayaran (Gambar)</label>
+      <input id="proof-file" type="file" accept="image/*" required />
+
+      <button id="submit-btn" type="submit">Kirim Order</button>
+      <div id="order-result" class="msg"></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>2. Cek Status &amp; Ambil Kode Voucher</h2>
+    <form id="check-form">
+      <label for="check-code">Order Code</label>
+      <input id="check-code" type="text" required placeholder="Contoh: ORD-1732720000-ABCD" />
+
+      <button id="check-btn" type="submit">Cek Status</button>
+      <div id="check-result" class="msg"></div>
+    </form>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // Ganti dengan URL project & kunci anon/publishable Supabase milikmu
+    const SUPABASE_URL = "https://wgvjtnyhexpuszioyurl.supabase.co/rest/v1/";
+    const SUPABASE_ANON_KEY = "sb_publishable_AWBfzPqnPhvjdbfAs_a9nw_mwgtgCQH";
+    const BUCKET_NAME = "payment-proofs";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const orderForm = document.getElementById("order-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const orderResult = document.getElementById("order-result");
+
+    const checkForm = document.getElementById("check-form");
+    const checkBtn = document.getElementById("check-btn");
+    const checkResult = document.getElementById("check-result");
+
+    function generateOrderCode() {
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `ORD-${Date.now()}-${rand}`;
+    }
+
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      orderResult.textContent = "Mengunggah bukti pembayaran...";
+
+      try {
+        const itemName = document.getElementById("item-name").value.trim();
+        const customerContact = document.getElementById("customer-contact").value.trim();
+        const fileInput = document.getElementById("proof-file");
+        const file = fileInput.files?.[0];
+
+        if (!file) {
+          throw new Error("Pilih file gambar bukti pembayaran terlebih dahulu.");
+        }
+
+        const orderCode = generateOrderCode();
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const filePath = `${orderCode}.${ext}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from(BUCKET_NAME)
+          .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+        if (uploadError) {
+          throw new Error(`Upload gagal: ${uploadError.message}`);
+        }
+
+        const { data: publicData } = supabase.storage
+          .from(BUCKET_NAME)
+          .getPublicUrl(filePath);
+
+        const proofUrl = publicData.publicUrl;
+
+        const { error: insertError } = await supabase.from("orders").insert({
+          order_code: orderCode,
+          status: "PENDING",
+          proof_url: proofUrl,
+          item_name: itemName,
+          customer_contact: customerContact,
+        });
+
+        if (insertError) {
+          throw new Error(`Simpan order gagal: ${insertError.message}`);
+        }
+
+        orderResult.innerHTML = `
+          <div class="code-box">
+            <strong>Order berhasil dibuat!</strong><br />
+            Order Code: <code>${orderCode}</code><br />
+            Status: <strong>PENDING</strong><br />
+            Simpan kode ini untuk mengecek dan mengambil voucher setelah di-ACC admin.
+          </div>
+        `;
+        orderForm.reset();
+        document.getElementById("check-code").value = orderCode;
+      } catch (err) {
+        orderResult.textContent = err instanceof Error ? err.message : String(err);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    checkForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      checkBtn.disabled = true;
+      checkResult.textContent = "Mengecek status order...";
+
+      try {
+        const code = document.getElementById("check-code").value.trim().toUpperCase();
+        if (!code) {
+          throw new Error("Masukkan Order Code terlebih dahulu.");
+        }
+
+        const { data, error } = await supabase
+          .from("orders")
+          .select("order_code, status, voucher_code, item_name")
+          .eq("order_code", code)
+          .maybeSingle();
+
+        if (error) {
+          throw new Error(`Gagal mengecek order: ${error.message}`);
+        }
+
+        if (!data) {
+          checkResult.textContent = `Order dengan kode ${code} tidak ditemukan.`;
+          return;
+        }
+
+        const isPaid = String(data.status).toUpperCase() === "PAID";
+        checkResult.innerHTML = `
+          <div class="code-box">
+            <strong>Order Code:</strong> <code>${data.order_code}</code><br />
+            <strong>Status:</strong> ${data.status}<br />
+            <strong>Kode Voucher:</strong> ${
+              isPaid && data.voucher_code
+                ? `<code>${data.voucher_code}</code>`
+                : "Belum tersedia (menunggu ACC admin)"
+            }
+          </div>
+        `;
+      } catch (err) {
+        checkResult.textContent = err instanceof Error ? err.message : String(err);
+      } finally {
+        checkBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
