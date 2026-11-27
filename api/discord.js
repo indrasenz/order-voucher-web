@@ -74,6 +74,7 @@ function extractOrderCode(customId) {
   return customId
     .replace(/^open_acc_modal_/, "")
     .replace(/^modal_acc_/, "")
+    .replace(/^invalid_payment_/, "")
     .replace(/^acc_/, "")
     .replace(/^reject_/, "")
     .replace(/^tolak_/, "")
@@ -107,6 +108,35 @@ export default async function handler(req, res) {
     const customId = interaction.data?.custom_id || "";
     const orderCode = extractOrderCode(customId);
 
+    // Tombol Pembayaran Tidak Valid
+    if (customId.startsWith("invalid_payment")) {
+      const supabase = await getSupabase();
+      const { error } = await supabase
+        .from("orders")
+        .update({ status: "INVALID_PAYMENT" })
+        .eq("order_code", orderCode);
+
+      if (error) {
+        console.error("Supabase invalid payment error:", error.message);
+        return res.status(200).json({
+          type: 4,
+          data: {
+            content: `Gagal menandai order ${orderCode} sebagai pembayaran tidak valid: ${error.message}`,
+            flags: 64
+          }
+        });
+      }
+
+      return res.status(200).json({
+        type: 7,
+        data: {
+          content: `Order **${orderCode}** ditandai **PEMBAYARAN TIDAK VALID**.`,
+          components: buildUpdatedComponents("PEMBAYARAN TIDAK VALID")
+        }
+      });
+    }
+
+    // Tombol Tolak biasa
     const isReject =
       customId.startsWith("reject") ||
       customId.startsWith("tolak") ||
@@ -136,7 +166,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // Tombol ACC (open_acc_modal:ORD-... atau acc_ORD-...) -> buka Modal
+    // Default tombol ACC -> buka Modal
     return res.status(200).json({
       type: 9,
       data: {
