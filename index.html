@@ -1,329 +1,420 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Order &amp; Cek Voucher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      max-width: 640px;
-      margin: 24px auto;
-      padding: 0 14px;
-      line-height: 1.5;
-      color: #f4f4f5;
-      background: #09090b;
+      background:
+        radial-gradient(circle at top, rgba(99, 102, 241, 0.16), transparent 45%),
+        #090d16;
+      color: #f8fafc;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 16px;
-      color: #ffffff;
+    .glass-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      backdrop-filter: blur(12px);
     }
-    h2 {
-      font-size: 1.15rem;
-      margin-top: 0;
-      margin-bottom: 12px;
-      color: #fafafa;
-    }
-    .card {
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-    .price-list {
-      background: #09090b;
-      border: 1px solid #27272a;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.95rem;
-      color: #e4e4e7;
-    }
-    .price-list p {
-      margin: 0 0 8px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-    .price-list ul {
-      margin: 0;
-      padding-left: 18px;
-    }
-    .price-list li {
-      margin-bottom: 4px;
-    }
-    .qris-box {
-      display: none;
-      text-align: center;
-      background: #09090b;
-      border: 1px solid #27272a;
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 14px;
-      margin-bottom: 14px;
-    }
-    .qris-box.show {
-      display: block;
-    }
-    .qris-box p {
-      margin: 0 0 8px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: #ffffff;
-    }
-    .qris-summary {
-      font-size: 0.92rem;
-      color: #d4d4d8;
-      margin-bottom: 10px !important;
-    }
-    .qris-box img {
-      max-width: 240px;
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      border: 1px solid #3f3f46;
-      background: #ffffff;
-      padding: 4px;
-    }
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-top: 12px;
-      color: #e4e4e7;
-    }
-    input, select, button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 6px;
-      border-radius: 8px;
-      border: 1px solid #3f3f46;
-      font-size: 1rem;
-      background: #09090b;
-      color: #f4f4f5;
-    }
-    input::placeholder {
-      color: #71717a;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: #a1a1aa;
-    }
-    input[type="file"] {
-      padding: 10px;
-      color: #d4d4d8;
-    }
-    button {
-      background: #fafafa;
-      color: #09090b;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 16px;
-    }
-    button:hover:not(:disabled) {
-      background: #e4e4e7;
-    }
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .btn-pay {
-      background: #27272a;
-      color: #ffffff;
-      border: 1px solid #3f3f46;
-      margin-top: 14px;
-    }
-    .btn-pay:hover:not(:disabled) {
-      background: #3f3f46;
-    }
-    .btn-link {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      background: #27272a;
-      color: #ffffff;
-      border: 1px solid #3f3f46;
-      padding: 12px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 1rem;
-      margin-top: 12px;
-    }
-    .btn-link:hover {
-      background: #3f3f46;
-    }
-    .msg {
-      margin-top: 12px;
-      font-size: 0.95rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: #e4e4e7;
-    }
-    .code-box {
-      background: #09090b;
-      border: 1px solid #3f3f46;
-      padding: 12px;
-      border-radius: 8px;
-      margin-top: 10px;
-      color: #f4f4f5;
-    }
-    code {
-      font-size: 0.95rem;
-      background: #27272a;
-      color: #ffffff;
-      padding: 2px 6px;
-      border-radius: 4px;
+    .package-selected {
+      border-color: #6366f1 !important;
+      background: rgba(79, 70, 229, 0.18) !important;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.45);
     }
   </style>
 </head>
-<body>
-  <h1>Order Voucher</h1>
+<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+  <div class="mx-auto max-w-md px-4 py-6 sm:py-10">
+    <header class="mb-6 flex items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-lg shadow-indigo-600/30">
+          VC
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-lg font-bold tracking-tight text-white">Order &amp; Cek Voucher</h1>
+          <p class="truncate text-xs text-slate-400">Pilih Paket • Klik Pembayaran • Kirim Bukti</p>
+        </div>
+      </div>
+    </header>
 
-  <div class="card">
-    <h2>1. Pilih Paket, Klik Pembayaran &amp; Upload Bukti</h2>
+    <div id="statusBanner" class="mb-5 hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm"></div>
 
-    <div class="price-list">
-      <p>Daftar Harga:</p>
-      <ul>
-        <li>3 Hari — Rp 19.000</li>
-        <li>7 Hari — Rp 35.000</li>
-        <li>1 Bulan — Rp 74.999</li>
-      </ul>
-    </div>
+    <section class="glass-card mb-5 rounded-3xl p-5 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Langkah 1</span>
+        <span class="text-xs text-slate-400">Pilih &amp; Bayar</span>
+      </div>
+      <h2 class="mb-4 text-base font-semibold text-white">Pilih Paket &amp; Pembayaran</h2>
 
-    <form id="order-form">
-      <label for="item-name">Produk / Paket &amp; Harga</label>
-      <select id="item-name" required>
-        <option value="">-- Pilih Produk / Paket --</option>
-        <option value="3 Hari (Rp 19.000)">3 Hari — Rp 19.000</option>
-        <option value="7 Hari (Rp 35.000)">7 Hari — Rp 35.000</option>
-        <option value="1 Bulan (Rp 74.999)">1 Bulan — Rp 74.999</option>
-      </select>
+      <div id="packageList" class="space-y-2.5">
+        <button type="button" data-pkg="3d" class="pkg-btn package-selected flex w-full items-center justify-between rounded-2xl border border-slate-700/80 bg-slate-900/75 px-4 py-3.5 text-left transition hover:border-indigo-500/60">
+          <div>
+            <div class="text-sm font-semibold text-white">Paket 3 Hari</div>
+            <div class="text-xs text-slate-400">Masa aktif 3 hari penuh</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold text-indigo-300">Rp 19.000</div>
+            <div class="text-[11px] text-slate-400">3 Hari</div>
+          </div>
+        </button>
 
-      <button id="pay-btn" type="button" class="btn-pay">Pembayaran (Tampilkan QRIS)</button>
+        <button type="button" data-pkg="7d" class="pkg-btn flex w-full items-center justify-between rounded-2xl border border-slate-700/80 bg-slate-900/75 px-4 py-3.5 text-left transition hover:border-indigo-500/60">
+          <div>
+            <div class="text-sm font-semibold text-white">Paket 7 Hari</div>
+            <div class="text-xs text-slate-400">Masa aktif 7 hari penuh</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold text-indigo-300">Rp 29.000</div>
+            <div class="text-[11px] text-slate-400">7 Hari</div>
+          </div>
+        </button>
 
-      <div id="qris-box" class="qris-box">
-        <p>Scan QRIS untuk Pembayaran:</p>
-        <p id="qris-summary" class="qris-summary"></p>
-        <img src="./qris.png" alt="QRIS Pembayaran" />
+        <button type="button" data-pkg="30d" class="pkg-btn flex w-full items-center justify-between rounded-2xl border border-slate-700/80 bg-slate-900/75 px-4 py-3.5 text-left transition hover:border-indigo-500/60">
+          <div>
+            <div class="text-sm font-semibold text-white">Paket 1 Bulan</div>
+            <div class="text-xs text-slate-400">Masa aktif 30 hari penuh</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold text-indigo-300">Rp 75.000</div>
+            <div class="text-[11px] text-slate-400">1 Bulan</div>
+          </div>
+        </button>
       </div>
 
-      <label for="customer-contact">Kontak (WA / Email / Username)</label>
-      <input id="customer-contact" type="text" required placeholder="Contoh: 08123456789" />
+      <div class="mt-4 rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Paket Dipilih</span>
+          <span id="summaryPackageName" class="font-medium text-slate-200">Paket 3 Hari</span>
+        </div>
+        <div class="mt-2 flex items-center justify-between border-t border-slate-800/80 pt-2.5">
+          <span class="text-xs text-slate-400">Total Bayar</span>
+          <span id="summaryTotal" class="text-base font-bold text-emerald-400">Rp 19.000</span>
+        </div>
+      </div>
 
-      <label for="proof-file">Bukti Pembayaran (Gambar)</label>
-      <input id="proof-file" type="file" accept="image/*" required />
+      <button type="button" id="payNowBtn" class="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500 active:scale-[0.99]">
+        <span>Pembayaran (Tampilkan QRIS)</span>
+      </button>
 
-      <button id="submit-btn" type="submit">Kirim Order</button>
-      <div id="order-result" class="msg"></div>
-    </form>
-  </div>
+      <div id="qrisArea" class="mt-4 hidden rounded-2xl border border-slate-800 bg-slate-950/85 p-4">
+        <div class="mb-3 flex items-center justify-between text-xs">
+          <span class="font-medium text-slate-300">Scan QRIS Pembayaran</span>
+          <span id="qrisAmountBadge" class="rounded-lg bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300">Rp 19.000</span>
+        </div>
+        <p id="qrisPackageInfo" class="mb-3 text-xs text-slate-400">
+          Transfer nominal pas untuk Paket 3 Hari (Rp 19.000).
+        </p>
+        <div class="mx-auto flex h-60 w-60 items-center justify-center overflow-hidden rounded-2xl bg-white p-2.5 shadow-inner">
+          <img id="qrisImg" src="./qris.png" alt="QRIS Pembayaran" class="h-full w-full object-contain" />
+        </div>
+      </div>
+    </section>
 
-  <div class="card">
-    <h2>2. Cek Status &amp; Ambil Kode Voucher</h2>
-    <form id="check-form">
-      <label for="check-code">Order Code</label>
-      <input id="check-code" type="text" required placeholder="Contoh: ORD-1732720000-ABCD" />
+    <section id="uploadCard" class="glass-card mb-5 rounded-3xl p-5 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Langkah 2</span>
+        <span class="text-xs text-slate-400">Simpan Order</span>
+      </div>
+      <h2 class="mb-1 text-base font-semibold text-white">Kirim Bukti Pembayaran</h2>
+      <p class="mb-4 text-xs text-slate-400">
+        Isi kontak dan unggah bukti transfer setelah scan QRIS untuk mendapatkan Order Code.
+      </p>
 
-      <button id="check-btn" type="submit">Cek Status</button>
-      <div id="check-result" class="msg"></div>
-    </form>
+      <form id="orderForm" class="space-y-4" novalidate>
+        <div>
+          <label for="customerContact" class="mb-1.5 block text-xs font-medium text-slate-300">
+            Kontak (WA / Email / Username) <span class="text-rose-400">*</span>
+          </label>
+          <input
+            id="customerContact"
+            type="text"
+            required
+            placeholder="Contoh: 081234567890 atau username"
+            class="w-full rounded-2xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-indigo-500"
+          />
+        </div>
 
-    <a
-      href="https://dramaboz.site/"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="btn-link"
-    >
-      Masukkan Kode Voucher
-    </a>
+        <div>
+          <label for="proofInput" class="mb-1.5 block text-xs font-medium text-slate-300">
+            Bukti Pembayaran (Gambar) <span class="text-rose-400">*</span>
+          </label>
+          <label for="proofInput" class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 px-4 py-5 text-center transition hover:border-indigo-500 hover:bg-slate-900">
+            <svg class="mb-2 h-7 w-7 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span id="proofFileName" class="text-xs font-medium text-slate-200">Pilih gambar bukti transfer (JPG / PNG / WEBP)</span>
+            <span class="mt-1 text-[11px] text-slate-500">Pastikan nominal dan status transfer terlihat jelas</span>
+          </label>
+          <input id="proofInput" type="file" accept="image/*" class="hidden" />
+
+          <div id="proofPreviewWrap" class="mt-3 hidden rounded-2xl border border-slate-800 bg-slate-950/75 p-3">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-300">Pratinjau Bukti</span>
+              <button type="button" id="clearProofBtn" class="text-xs font-medium text-rose-400 hover:text-rose-300">Hapus</button>
+            </div>
+            <img id="proofPreviewImg" src="" alt="Pratinjau bukti pembayaran" class="max-h-52 w-full rounded-xl bg-slate-900 object-contain" />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="submitBtn"
+          class="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span id="submitBtnText">Kirim Order</span>
+        </button>
+
+        <div id="orderResult" class="text-xs text-slate-200"></div>
+      </form>
+    </section>
+
+    <section class="glass-card rounded-3xl p-5 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Langkah 3</span>
+        <span class="text-xs text-slate-400">Cek &amp; Redeem</span>
+      </div>
+      <h2 class="mb-3 text-base font-semibold text-white">Cek Status &amp; Ambil Kode Voucher</h2>
+
+      <form id="checkForm" class="space-y-3">
+        <div>
+          <label for="checkCode" class="mb-1.5 block text-xs font-medium text-slate-300">Order Code</label>
+          <input
+            id="checkCode"
+            type="text"
+            required
+            placeholder="Contoh: ORD-1732720000-ABCD"
+            class="w-full rounded-2xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-indigo-500"
+          />
+        </div>
+        <button
+          type="submit"
+          id="checkBtn"
+          class="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:border-indigo-500 hover:bg-slate-800 disabled:opacity-60"
+        >
+          Cek Status
+        </button>
+      </form>
+
+      <div id="checkResult" class="mt-3 text-xs text-slate-200"></div>
+
+      <a
+        href="https://dramaboz.site/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-4 flex w-full items-center justify-center rounded-2xl border border-indigo-500/40 bg-indigo-600/20 px-4 py-3 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-600/30"
+      >
+        Masukkan Kode Voucher
+      </a>
+    </section>
   </div>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    // Ganti dengan URL project & kunci anon/publishable Supabase milikmu
-    const SUPABASE_URL = "https://wgvjtnyhexpuszioyurl.supabase.co/rest/v1/";
+    // Ganti dengan Project URL & kunci anon/publishable Supabase milikmu
+    const PROJECT_URL = "https://wgvjtnyhexpuszioyurl.supabase.co/rest/v1/";
     const SUPABASE_ANON_KEY = "sb_publishable_AWBfzPqnPhvjdbfAs_a9nw_mwgtgCQH";
     const BUCKET_NAME = "payment-proofs";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const itemSelect = document.getElementById("item-name");
-    const payBtn = document.getElementById("pay-btn");
-    const qrisBox = document.getElementById("qris-box");
-    const qrisSummary = document.getElementById("qris-summary");
+    const PACKAGES = {
+      "3d": { id: "3d", name: "Paket 3 Hari", label: "3 Hari (Rp 19.000)", price: 19000 },
+      "7d": { id: "7d", name: "Paket 7 Hari", label: "7 Hari (Rp 29.000)", price: 29000 },
+      "30d": { id: "30d", name: "Paket 1 Bulan", label: "1 Bulan (Rp 75.000)", price: 75000 }
+    };
 
-    const orderForm = document.getElementById("order-form");
-    const submitBtn = document.getElementById("submit-btn");
-    const orderResult = document.getElementById("order-result");
+    const state = {
+      selectedPackageId: "3d",
+      qrisVisible: false,
+      proofFile: null,
+      isSubmitting: false
+    };
 
-    const checkForm = document.getElementById("check-form");
-    const checkBtn = document.getElementById("check-btn");
-    const checkResult = document.getElementById("check-result");
+    const dom = {
+      statusBanner: document.getElementById("statusBanner"),
+      pkgButtons: Array.from(document.querySelectorAll(".pkg-btn")),
+      summaryPackageName: document.getElementById("summaryPackageName"),
+      summaryTotal: document.getElementById("summaryTotal"),
+      payNowBtn: document.getElementById("payNowBtn"),
+      qrisArea: document.getElementById("qrisArea"),
+      qrisAmountBadge: document.getElementById("qrisAmountBadge"),
+      qrisPackageInfo: document.getElementById("qrisPackageInfo"),
+      orderForm: document.getElementById("orderForm"),
+      customerContact: document.getElementById("customerContact"),
+      proofInput: document.getElementById("proofInput"),
+      proofFileName: document.getElementById("proofFileName"),
+      proofPreviewWrap: document.getElementById("proofPreviewWrap"),
+      proofPreviewImg: document.getElementById("proofPreviewImg"),
+      clearProofBtn: document.getElementById("clearProofBtn"),
+      submitBtn: document.getElementById("submitBtn"),
+      submitBtnText: document.getElementById("submitBtnText"),
+      orderResult: document.getElementById("orderResult"),
+      checkForm: document.getElementById("checkForm"),
+      checkCode: document.getElementById("checkCode"),
+      checkBtn: document.getElementById("checkBtn"),
+      checkResult: document.getElementById("checkResult")
+    };
 
-    function updateQrisSummary() {
-      const selected = itemSelect.value.trim();
-      qrisSummary.textContent = selected
-        ? `Paket dipilih: ${selected}`
-        : "Silakan scan QRIS lalu upload bukti pembayaran.";
+    function formatRupiah(amount) {
+      return "Rp " + Number(amount || 0).toLocaleString("id-ID");
     }
 
-    payBtn.addEventListener("click", () => {
-      if (!itemSelect.value.trim()) {
-        orderResult.textContent = "Pilih paket terlebih dahulu sebelum membuka QRIS.";
-        itemSelect.focus();
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showBanner(type, message) {
+      const styles = {
+        info: "border-indigo-500/40 bg-indigo-950/60 text-indigo-200",
+        success: "border-emerald-500/40 bg-emerald-950/60 text-emerald-200",
+        error: "border-rose-500/40 bg-rose-950/60 text-rose-200"
+      };
+      dom.statusBanner.className = `mb-5 rounded-2xl border px-4 py-3 text-xs sm:text-sm ${styles[type] || styles.info}`;
+      dom.statusBanner.textContent = message;
+      dom.statusBanner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      dom.statusBanner.classList.add("hidden");
+    }
+
+    function getSelectedPackage() {
+      return PACKAGES[state.selectedPackageId] || PACKAGES["3d"];
+    }
+
+    function updatePackageSummary() {
+      const pkg = getSelectedPackage();
+      dom.pkgButtons.forEach((btn) => {
+        btn.classList.toggle("package-selected", btn.dataset.pkg === pkg.id);
+      });
+      dom.summaryPackageName.textContent = pkg.name;
+      dom.summaryTotal.textContent = formatRupiah(pkg.price);
+      dom.qrisAmountBadge.textContent = formatRupiah(pkg.price);
+      dom.qrisPackageInfo.textContent = `Transfer nominal pas untuk ${pkg.name} (${formatRupiah(pkg.price)}).`;
+    }
+
+    function showQris() {
+      const pkg = getSelectedPackage();
+      state.qrisVisible = true;
+      updatePackageSummary();
+      dom.qrisArea.classList.remove("hidden");
+      showBanner("info", `QRIS ditampilkan untuk ${pkg.name} (${formatRupiah(pkg.price)}). Silakan bayar lalu unggah bukti transfer.`);
+    }
+
+    function hideQris() {
+      state.qrisVisible = false;
+      dom.qrisArea.classList.add("hidden");
+    }
+
+    function setProofFile(file) {
+      if (!file) {
+        state.proofFile = null;
+        dom.proofInput.value = "";
+        dom.proofFileName.textContent = "Pilih gambar bukti transfer (JPG / PNG / WEBP)";
+        dom.proofPreviewWrap.classList.add("hidden");
+        dom.proofPreviewImg.src = "";
         return;
       }
-      orderResult.textContent = "";
-      updateQrisSummary();
-      qrisBox.classList.add("show");
-    });
 
-    itemSelect.addEventListener("change", () => {
-      if (qrisBox.classList.contains("show")) {
-        updateQrisSummary();
+      if (!file.type || !file.type.startsWith("image/")) {
+        showBanner("error", "Harap pilih file gambar (JPG, PNG, atau WEBP).");
+        return;
       }
-    });
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.proofFile = file;
+        dom.proofFileName.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+        dom.proofPreviewImg.src = String(ev.target && ev.target.result ? ev.target.result : "");
+        dom.proofPreviewWrap.classList.remove("hidden");
+        hideBanner();
+      };
+      reader.readAsDataURL(file);
+    }
 
     function generateOrderCode() {
       const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
       return `ORD-${Date.now()}-${rand}`;
     }
 
-    orderForm.addEventListener("submit", async (e) => {
+    function setSubmitting(submitting) {
+      state.isSubmitting = submitting;
+      dom.submitBtn.disabled = submitting;
+      dom.submitBtnText.textContent = submitting ? "Mengunggah Bukti..." : "Kirim Order";
+    }
+
+    dom.pkgButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedPackageId = btn.dataset.pkg;
+        updatePackageSummary();
+        hideBanner();
+      });
+    });
+
+    dom.payNowBtn.addEventListener("click", () => {
+      showQris();
+    });
+
+    dom.proofInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      setProofFile(file || null);
+    });
+
+    dom.clearProofBtn.addEventListener("click", () => {
+      setProofFile(null);
+    });
+
+    dom.orderForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      submitBtn.disabled = true;
-      orderResult.textContent = "Mengunggah bukti pembayaran...";
+      if (state.isSubmitting) return;
+
+      const pkg = getSelectedPackage();
+      const customerContact = dom.customerContact.value.trim();
+      const file = state.proofFile;
+
+      if (!customerContact) {
+        showBanner("error", "Silakan isi kontak (WA / Email / Username) terlebih dahulu.");
+        dom.customerContact.focus();
+        return;
+      }
+
+      if (!file) {
+        showBanner("error", "Silakan pilih gambar bukti pembayaran terlebih dahulu.");
+        return;
+      }
+
+      setSubmitting(true);
+      dom.orderResult.textContent = "";
+      showBanner("info", "Mengunggah bukti pembayaran ke penyimpanan...");
 
       try {
-        const itemName = itemSelect.value.trim();
-        const customerContact = document.getElementById("customer-contact").value.trim();
-        const fileInput = document.getElementById("proof-file");
-        const file = fileInput.files?.[0];
-
-        if (!itemName) {
-          throw new Error("Pilih produk / paket terlebih dahulu.");
-        }
-        if (!file) {
-          throw new Error("Pilih file gambar bukti pembayaran terlebih dahulu.");
-        }
-
         const orderCode = generateOrderCode();
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
         const filePath = `${orderCode}.${ext}`;
-
-        const payload = {
-          order_code: orderCode,
-          status: "PENDING",
-          item_name: itemName,
-          customer_contact: customerContact,
-          proof_url: "",
-        };
 
         const { error: uploadError } = await supabase.storage
           .from(BUCKET_NAME)
@@ -337,7 +428,13 @@
           .from(BUCKET_NAME)
           .getPublicUrl(filePath);
 
-        payload.proof_url = publicData.publicUrl;
+        const payload = {
+          order_code: orderCode,
+          status: "PENDING",
+          item_name: pkg.label,
+          customer_contact: customerContact,
+          proof_url: publicData.publicUrl
+        };
 
         const { error: insertError } = await supabase.from("orders").insert(payload);
 
@@ -345,33 +442,37 @@
           throw new Error(`Simpan order gagal: ${insertError.message}`);
         }
 
-        orderResult.innerHTML = `
-          <div class="code-box">
-            <strong>Order berhasil dibuat!</strong><br />
-            Order Code: <code>${payload.order_code}</code><br />
-            Paket: <strong>${payload.item_name}</strong><br />
-            Status: <strong>${payload.status}</strong><br />
-            Simpan kode ini untuk mengecek dan mengambil voucher setelah di-ACC admin.
+        dom.orderResult.innerHTML = `
+          <div class="mt-3 rounded-2xl border border-emerald-500/30 bg-slate-950/85 p-3.5 leading-relaxed text-slate-200">
+            <div class="font-semibold text-emerald-300">Order berhasil dibuat!</div>
+            <div class="mt-1">Order Code: <code class="rounded bg-slate-800 px-1.5 py-0.5 text-white">${escapeHtml(payload.order_code)}</code></div>
+            <div>Paket: <strong>${escapeHtml(payload.item_name)}</strong></div>
+            <div>Status: <strong>${escapeHtml(payload.status)}</strong></div>
+            <div class="mt-1 text-[11px] text-slate-400">Simpan kode ini untuk mengecek dan mengambil voucher setelah di-ACC admin.</div>
           </div>
         `;
-        orderForm.reset();
-        qrisBox.classList.remove("show");
-        qrisSummary.textContent = "";
-        document.getElementById("check-code").value = orderCode;
+
+        showBanner("success", `Order ${payload.order_code} berhasil dikirim.`);
+        dom.customerContact.value = "";
+        setProofFile(null);
+        hideQris();
+        dom.checkCode.value = payload.order_code;
       } catch (err) {
-        orderResult.textContent = err instanceof Error ? err.message : String(err);
+        const msg = err instanceof Error ? err.message : String(err);
+        dom.orderResult.innerHTML = `<div class="mt-3 rounded-2xl border border-rose-500/30 bg-rose-950/40 p-3 text-rose-200">${escapeHtml(msg)}</div>`;
+        showBanner("error", msg);
       } finally {
-        submitBtn.disabled = false;
+        setSubmitting(false);
       }
     });
 
-    checkForm.addEventListener("submit", async (e) => {
+    dom.checkForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      checkBtn.disabled = true;
-      checkResult.textContent = "Mengecek status order...";
+      dom.checkBtn.disabled = true;
+      dom.checkResult.textContent = "Mengecek status order...";
 
       try {
-        const code = document.getElementById("check-code").value.trim().toUpperCase();
+        const code = dom.checkCode.value.trim().toUpperCase();
         if (!code) {
           throw new Error("Masukkan Order Code terlebih dahulu.");
         }
@@ -387,29 +488,32 @@
         }
 
         if (!data) {
-          checkResult.textContent = `Order dengan kode ${code} tidak ditemukan.`;
+          dom.checkResult.innerHTML = `<div class="mt-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-3 text-slate-300">Order dengan kode <code class="rounded bg-slate-800 px-1.5 py-0.5 text-white">${escapeHtml(code)}</code> tidak ditemukan.</div>`;
           return;
         }
 
         const isPaid = String(data.status).toUpperCase() === "PAID";
-        checkResult.innerHTML = `
-          <div class="code-box">
-            <strong>Order Code:</strong> <code>${data.order_code}</code><br />
-            <strong>Paket:</strong> ${data.item_name || "-"}<br />
-            <strong>Status:</strong> ${data.status}<br />
-            <strong>Kode Voucher:</strong> ${
+        dom.checkResult.innerHTML = `
+          <div class="mt-3 rounded-2xl border border-slate-800 bg-slate-950/85 p-3.5 leading-relaxed text-slate-200">
+            <div><strong>Order Code:</strong> <code class="rounded bg-slate-800 px-1.5 py-0.5 text-white">${escapeHtml(data.order_code)}</code></div>
+            <div><strong>Paket:</strong> ${escapeHtml(data.item_name || "-")}</div>
+            <div><strong>Status:</strong> ${escapeHtml(data.status)}</div>
+            <div><strong>Kode Voucher:</strong> ${
               isPaid && data.voucher_code
-                ? `<code>${data.voucher_code}</code>`
+                ? `<code class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-emerald-300">${escapeHtml(data.voucher_code)}</code>`
                 : "Belum tersedia (menunggu ACC admin)"
-            }
+            }</div>
           </div>
         `;
       } catch (err) {
-        checkResult.textContent = err instanceof Error ? err.message : String(err);
+        const msg = err instanceof Error ? err.message : String(err);
+        dom.checkResult.innerHTML = `<div class="mt-3 rounded-2xl border border-rose-500/30 bg-rose-950/40 p-3 text-rose-200">${escapeHtml(msg)}</div>`;
       } finally {
-        checkBtn.disabled = false;
+        dom.checkBtn.disabled = false;
       }
     });
+
+    updatePackageSummary();
   </script>
 </body>
 </html>
