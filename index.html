@@ -24,18 +24,47 @@
       padding: 16px;
       margin-bottom: 18px;
     }
+    .price-list {
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+    .price-list p {
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+    .price-list ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .price-list li {
+      margin-bottom: 4px;
+    }
     .qris-box {
+      display: none;
       text-align: center;
       background: #f4f4f5;
       border: 1px solid #e4e4e7;
       border-radius: 10px;
       padding: 14px;
+      margin-top: 14px;
       margin-bottom: 14px;
     }
+    .qris-box.show {
+      display: block;
+    }
     .qris-box p {
-      margin: 0 0 10px;
+      margin: 0 0 8px;
       font-weight: 600;
       font-size: 0.95rem;
+    }
+    .qris-summary {
+      font-size: 0.92rem;
+      color: #27272a;
+      margin-bottom: 10px !important;
     }
     .qris-box img {
       max-width: 240px;
@@ -51,13 +80,15 @@
       font-size: 0.95rem;
       margin-top: 12px;
     }
-    input, button {
+    input, select, button {
       width: 100%;
       padding: 12px;
       margin-top: 6px;
       border-radius: 8px;
       border: 1px solid #a1a1aa;
       font-size: 1rem;
+      background: #ffffff;
+      color: #18181b;
     }
     button {
       background: #18181b;
@@ -68,6 +99,10 @@
       margin-top: 16px;
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-pay {
+      background: #27272a;
+      margin-top: 14px;
+    }
     .btn-link {
       display: block;
       text-align: center;
@@ -100,16 +135,33 @@
   <h1>Order Voucher</h1>
 
   <div class="card">
-    <h2>1. Scan QRIS, Buat Order &amp; Upload Bukti Bayar</h2>
+    <h2>1. Pilih Paket, Klik Pembayaran &amp; Upload Bukti</h2>
 
-    <div class="qris-box">
-      <p>Scan QRIS untuk Pembayaran:</p>
-      <img src="./qris.png" alt="QRIS Pembayaran" />
+    <div class="price-list">
+      <p>Daftar Harga:</p>
+      <ul>
+        <li>3 Hari — Rp 19.000</li>
+        <li>7 Hari — Rp 35.000</li>
+        <li>1 Bulan — Rp 74.999</li>
+      </ul>
     </div>
 
     <form id="order-form">
-      <label for="item-name">Produk / Paket</label>
-      <input id="item-name" type="text" required placeholder="Contoh: Voucher 50K" />
+      <label for="item-name">Produk / Paket &amp; Harga</label>
+      <select id="item-name" required>
+        <option value="">-- Pilih Produk / Paket --</option>
+        <option value="3 Hari (Rp 19.000)">3 Hari — Rp 19.000</option>
+        <option value="7 Hari (Rp 35.000)">7 Hari — Rp 35.000</option>
+        <option value="1 Bulan (Rp 74.999)">1 Bulan — Rp 74.999</option>
+      </select>
+
+      <button id="pay-btn" type="button" class="btn-pay">Pembayaran (Tampilkan QRIS)</button>
+
+      <div id="qris-box" class="qris-box">
+        <p>Scan QRIS untuk Pembayaran:</p>
+        <p id="qris-summary" class="qris-summary"></p>
+        <img src="./qris.png" alt="QRIS Pembayaran" />
+      </div>
 
       <label for="customer-contact">Kontak (WA / Email / Username)</label>
       <input id="customer-contact" type="text" required placeholder="Contoh: 08123456789" />
@@ -152,6 +204,11 @@
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const itemSelect = document.getElementById("item-name");
+    const payBtn = document.getElementById("pay-btn");
+    const qrisBox = document.getElementById("qris-box");
+    const qrisSummary = document.getElementById("qris-summary");
+
     const orderForm = document.getElementById("order-form");
     const submitBtn = document.getElementById("submit-btn");
     const orderResult = document.getElementById("order-result");
@@ -159,6 +216,30 @@
     const checkForm = document.getElementById("check-form");
     const checkBtn = document.getElementById("check-btn");
     const checkResult = document.getElementById("check-result");
+
+    function updateQrisSummary() {
+      const selected = itemSelect.value.trim();
+      qrisSummary.textContent = selected
+        ? `Paket dipilih: ${selected}`
+        : "Silakan scan QRIS lalu upload bukti pembayaran.";
+    }
+
+    payBtn.addEventListener("click", () => {
+      if (!itemSelect.value.trim()) {
+        orderResult.textContent = "Pilih paket terlebih dahulu sebelum membuka QRIS.";
+        itemSelect.focus();
+        return;
+      }
+      orderResult.textContent = "";
+      updateQrisSummary();
+      qrisBox.classList.add("show");
+    });
+
+    itemSelect.addEventListener("change", () => {
+      if (qrisBox.classList.contains("show")) {
+        updateQrisSummary();
+      }
+    });
 
     function generateOrderCode() {
       const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -171,11 +252,14 @@
       orderResult.textContent = "Mengunggah bukti pembayaran...";
 
       try {
-        const itemName = document.getElementById("item-name").value.trim();
+        const itemName = itemSelect.value.trim();
         const customerContact = document.getElementById("customer-contact").value.trim();
         const fileInput = document.getElementById("proof-file");
         const file = fileInput.files?.[0];
 
+        if (!itemName) {
+          throw new Error("Pilih produk / paket terlebih dahulu.");
+        }
         if (!file) {
           throw new Error("Pilih file gambar bukti pembayaran terlebih dahulu.");
         }
@@ -214,11 +298,14 @@
           <div class="code-box">
             <strong>Order berhasil dibuat!</strong><br />
             Order Code: <code>${orderCode}</code><br />
+            Paket: <strong>${itemName}</strong><br />
             Status: <strong>PENDING</strong><br />
             Simpan kode ini untuk mengecek dan mengambil voucher setelah di-ACC admin.
           </div>
         `;
         orderForm.reset();
+        qrisBox.classList.remove("show");
+        qrisSummary.textContent = "";
         document.getElementById("check-code").value = orderCode;
       } catch (err) {
         orderResult.textContent = err instanceof Error ? err.message : String(err);
@@ -257,6 +344,7 @@
         checkResult.innerHTML = `
           <div class="code-box">
             <strong>Order Code:</strong> <code>${data.order_code}</code><br />
+            <strong>Paket:</strong> ${data.item_name || "-"}<br />
             <strong>Status:</strong> ${data.status}<br />
             <strong>Kode Voucher:</strong> ${
               isPaid && data.voucher_code
