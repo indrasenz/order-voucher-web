@@ -66,6 +66,20 @@ function buildUpdatedComponents(statusText) {
   ];
 }
 
+function extractOrderCode(customId) {
+  if (!customId) return "";
+  if (customId.includes(":")) {
+    return customId.split(":").slice(1).join(":").trim();
+  }
+  return customId
+    .replace(/^open_acc_modal_/, "")
+    .replace(/^modal_acc_/, "")
+    .replace(/^acc_/, "")
+    .replace(/^reject_/, "")
+    .replace(/^tolak_/, "")
+    .trim();
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -83,43 +97,23 @@ export default async function handler(req, res) {
 
   const interaction = JSON.parse(rawBody);
 
+  // 1. PING dari Discord
   if (interaction.type === 1) {
     return res.status(200).json({ type: 1 });
   }
 
+  // 2. Klik Tombol (Message Component)
   if (interaction.type === 3) {
     const customId = interaction.data?.custom_id || "";
+    const orderCode = extractOrderCode(customId);
 
-    if (customId.startsWith("acc_")) {
-      const orderCode = customId.slice(4);
-      return res.status(200).json({
-        type: 9,
-        data: {
-          custom_id: `modal_acc_${orderCode}`,
-          title: `ACC Order ${orderCode}`.slice(0, 45),
-          components: [
-            {
-              type: 1,
-              components: [
-                {
-                  type: 4,
-                  custom_id: "voucher_code",
-                  label: "Kode Voucher",
-                  style: 1,
-                  placeholder: "Masukkan kode voucher",
-                  required: true
-                }
-              ]
-            }
-          ]
-        }
-      });
-    }
+    const isReject =
+      customId.startsWith("reject") ||
+      customId.startsWith("tolak") ||
+      customId.includes("reject");
 
-    if (customId.startsWith("reject_")) {
-      const orderCode = customId.slice(7);
+    if (isReject) {
       const supabase = await getSupabase();
-
       const { error } = await supabase
         .from("orders")
         .update({ status: "REJECTED" })
@@ -141,44 +135,67 @@ export default async function handler(req, res) {
         }
       });
     }
+
+    // Tombol ACC (open_acc_modal:ORD-... atau acc_ORD-...) -> buka Modal
+    return res.status(200).json({
+      type: 9,
+      data: {
+        custom_id: `modal_acc:${orderCode}`,
+        title: `ACC Order ${orderCode}`.slice(0, 45),
+        components: [
+          {
+            type: 1,
+            components: [
+              {
+                type: 4,
+                custom_id: "voucher_code",
+                label: "Kode Voucher",
+                style: 1,
+                placeholder: "Masukkan kode voucher",
+                required: true
+              }
+            ]
+          }
+        ]
+      }
+    });
   }
 
+  // 3. Submit Modal
   if (interaction.type === 5) {
     const modalCustomId = interaction.data?.custom_id || "";
-    if (modalCustomId.startsWith("modal_acc_")) {
-      const orderCode = modalCustomId.slice(10);
-      const voucherCode =
-        interaction.data?.components?.[0]?.components?.[0]?.value?.trim() || "";
+    const orderCode = extractOrderCode(modalCustomId);
+    const voucherCode =
+      interaction.data?.components?.[0]?.components?.[0]?.value?.trim() || "";
 
-      if (!voucherCode) {
-        return res.status(200).json({
-          type: 4,
-          data: { content: "Kode voucher tidak boleh kosong.", flags: 64 }
-        });
-      }
-
-      const supabase = await getSupabase();
-      const { error } = await supabase
-        .from("orders")
-        .update({ status: "PAID", voucher_code: voucherCode })
-        .eq("order_code", orderCode);
-
-      if (error) {
-        console.error("Supabase paid error:", error.message);
-        return res.status(200).json({
-          type: 4,
-          data: { content: `Gagal update Supabase untuk ${orderCode}: ${error.message}`, flags: 64 }
-        });
-      }
-
+    if (!voucherCode) {
       return res.status(200).json({
-        type: 7,
-        data: {
-          content: `Order **${orderCode}** di-ACC (PAID) dengan voucher: \`${voucherCode}\``,
-          components: buildUpdatedComponents("SUDAH PAID")
-        }
+        type: 4,
+        data: { content: "Kode voucher tidak boleh kosong.", flags: 64 }
       });
     }
+
+    const supabase = await getSupabase();
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: "PAID", voucher_code: voucherCode })
+      .eq("order_code", orderCode);
+
+    if (error) {
+      console.error("Supabase paid error:", error.message);
+      return res.status(200).json({
+        type: 4,
+        data: { content: `Gagal update Supabase untuk ${orderCode}: ${error.message}`, flags: 64 }
+      });
+    }
+
+    return res.status(200).json({
+      type: 7,
+      data: {
+        content: `Order **${orderCode}** di-ACC (PAID) dengan voucher: \`${voucherCode}\``,
+        components: buildUpdatedComponents("SUDAH PAID")
+      }
+    });
   }
 
   console.error("Unhandled interaction:", JSON.stringify({
